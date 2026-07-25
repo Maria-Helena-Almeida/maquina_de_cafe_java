@@ -206,8 +206,37 @@ public class Main {
             }
             
             public static void dinheiro(Scanner scanner,Pedido pedido) {
+            	// NOTA: o enunciado não especifica o comportamento exato quando o valor
+                // é insuficiente. Assumido: pede novo valor até ser suficiente ou o
+                // cliente cancelar (0). 
+                float valor = -1;
+
+                while (true) {
+                    System.out.print("\nIntroduza o valor (0 para cancelar): ");
+                    valor = scanner.nextFloat();
+                    scanner.nextLine();
+
+                    if (valor == 0) {
+                        System.out.println("Operação cancelada.");
+                        return;
+                    }
+
+                    if (valor < pedido.getPreco()) {
+                        System.out.println("Valor insuficiente. Faltam " 
+                            + String.format("%.2f", pedido.getPreco() - valor) + " €");
+                        // volta ao início do while, pede novo valor
+                    } else {
+                        float troco = valor - pedido.getPreco();
+                        if (troco > 0) {
+                            System.out.println("Troco: " + String.format("%.2f", troco) + " €");
+                        }
+                        prepararBebida(scanner, pedido);
+                        return;
+                    }
+                }
+            }
                 	
-        }
+        
             public static void multibanco(Scanner scanner,Pedido pedido) {
             	Random random = new Random();
             	
@@ -234,6 +263,7 @@ public class Main {
 					
 					System.out.print("Digite o código:");
 					int resposta = scanner.nextInt();
+					scanner.nextLine();
 					
 					if(resposta == codigo) {
 						autorizado = true;
@@ -247,19 +277,75 @@ public class Main {
 							System.out.println("Código Incorreto");
 						}
 					}
-					if (!autorizado) {
-						System.out.println("Operação cancelado");
-												
-						continue;
-					}
+					
                 
             	
 				} 
+				if (!autorizado) {
+					System.out.println("Operação cancelado");
+				} else {
+					prepararBebida(scanner, pedido);
+								
+				}
                }  
 
             }
             public static void mbway(Scanner scanner,Pedido pedido) {
+            	// NOTA: MB Way exige valor exato, conforme enunciado (igual ao Multibanco).
+                // cliente cancelar (0). 
+            	Random random = new Random();
+
+                float valormbway = -1;
+                System.out.print("\nIntroduza o valor: ");
+                valormbway = scanner.nextFloat();
+                scanner.nextLine();
+
+                if (valormbway != pedido.getPreco()) {
+                    System.out.println("Valor inserido incorreto!");
+                    mbway(scanner, pedido);
+                } else {
+                    // Código de validação
+                    int codigo = random.nextInt(9000) + 1000;
+
+                    boolean autorizado = false;
+                    int tentativa = 0;
+
+                    while (tentativa < 2) {
+                        System.out.println("Código de Segurança: " + codigo);
+                        System.out.print("Digite o código: ");
+                        int resposta = scanner.nextInt();
+                        scanner.nextLine();
+
+                        if (resposta == codigo) {
+                            autorizado = true;
+                            break;
+                        } else {
+                            tentativa++;
+                            if (tentativa < 2) {
+                                System.out.println("Código Incorreto");
+                            }
+                        }
+                    }
+
+                    if (!autorizado) {
+                        System.out.println("Operação cancelada");
+                    } else {
+                        prepararBebida(scanner, pedido);
+                    }
+                }
+            }
+            
+            public static void prepararBebida(Scanner scanner,Pedido pedido) {
+            	
+				System.out.println("Pagamento autorizado!: ");
+				System.out.println("A preparar a bebida... ");
+				System.out.println("Bebida pronta! ");
+				System.out.println("Retire a sua bebida. ");
+				
+				System.out.println("Obrigado pela preferência!");
             	
             }
+            
+            
 }
           
